@@ -1,0 +1,24 @@
+# Имена контейнеров не postgres/trino: эти имена уже заняты другими контейнерами.
+# Внутри сети сервис по-прежнему называется postgres, каталог Trino подключается к нему.
+services:
+  trino:
+    image: trinodb/trino:latest
+    container_name: final-task-trino
+    hostname: trino
+    ports:
+      - 8080:8080
+    volumes:
+      - ./trino/catalog:/etc/trino/catalog
+
+  postgres:
+    image: postgres:latest
+    container_name: final-task-postgres
+    hostname: postgres
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_PASSWORD: password
+    volumes:
+      - ./postgres/sql:/docker-entrypoint-initdb.d
+      - ./postgres/custom-config.conf:/etc/postgresql/postgresql.conf
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
